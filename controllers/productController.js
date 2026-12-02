@@ -88,6 +88,21 @@ exports.create = async (req, res) => {
   if (Array.isArray(body.faqs)) {
     body.faqs = body.faqs.filter((f) => f && (f.question?.trim() || f.answer?.trim()));
   }
+  if (typeof body.options === 'string') {
+    try {
+      body.options = JSON.parse(body.options);
+    } catch {
+      body.options = [];
+    }
+  }
+  if (Array.isArray(body.options)) {
+    body.options = body.options
+      .filter((o) => o && o.label && String(o.label).trim())
+      .map((o) => ({
+        label: String(o.label).trim(),
+        price: o.price !== '' && o.price != null ? parseFloat(o.price) : null,
+      }));
+  }
 
   const product = await store.products.create(body);
 
@@ -162,6 +177,21 @@ exports.update = async (req, res) => {
   }
   if (Array.isArray(body.faqs)) {
     body.faqs = body.faqs.filter((f) => f && (f.question?.trim() || f.answer?.trim()));
+  }
+  if (typeof body.options === 'string') {
+    try {
+      body.options = JSON.parse(body.options);
+    } catch {
+      body.options = [];
+    }
+  }
+  if (Array.isArray(body.options)) {
+    body.options = body.options
+      .filter((o) => o && o.label && String(o.label).trim())
+      .map((o) => ({
+        label: String(o.label).trim(),
+        price: o.price !== '' && o.price != null ? parseFloat(o.price) : null,
+      }));
   }
 
   const updated = await store.products.update(product.id, body);
