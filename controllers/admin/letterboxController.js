@@ -74,6 +74,28 @@ exports.getRecipients = async (req, res) => {
     console.error('[Letterbox Subscribers Sync Error]:', err.message);
   }
 
+  // Include registered / manually added customers from users store
+  try {
+    const users = (await store.users.findAll()).filter((u) => u.role === 'customer');
+    users.forEach((u) => {
+      const email = (u.email || '').trim().toLowerCase();
+      if (!email || !email.includes('@')) return;
+      if (!customerMap[email]) {
+        customerMap[email] = {
+          email,
+          name: u.name || 'Customer',
+          orderCount: 0,
+          paidOrdersCount: 0,
+          totalSpent: 0,
+          lastOrderAt: u.created_at || new Date().toISOString(),
+          lastOrderId: null,
+        };
+      }
+    });
+  } catch (err) {
+    console.error('[Letterbox Users Sync Error]:', err.message);
+  }
+
   const recipients = Object.values(customerMap).map((c) => ({
     ...c,
     totalSpent: Math.round(c.totalSpent * 100) / 100,
