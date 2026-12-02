@@ -138,7 +138,15 @@ exports.sendBroadcast = async (req, res) => {
       .filter((e) => e && e.includes('@'));
   } catch (e) {}
 
-  const allCustomerEmails = [...new Set([...orderEmails, ...subscriberEmails])];
+  let userEmails = [];
+  try {
+    const users = (await store.users.findAll()).filter((u) => u.role === 'customer');
+    userEmails = users
+      .map((u) => u.email?.trim().toLowerCase())
+      .filter((e) => e && e.includes('@'));
+  } catch (e) {}
+
+  const allCustomerEmails = [...new Set([...orderEmails, ...subscriberEmails, ...userEmails])];
 
   let targetEmails = [];
   if (!recipientEmails || recipientEmails === 'all' || (Array.isArray(recipientEmails) && recipientEmails.length === 0)) {
