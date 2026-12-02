@@ -10,6 +10,7 @@ router.use(authenticate, requireAdmin);
 
 router.get('/stats', dashboardController.stats);
 router.get('/customers', customersController.list);
+router.post('/customers', customersController.create);
 router.get('/customers/:id', customersController.getOne);
 router.delete('/customers/:id', customersController.remove);
 

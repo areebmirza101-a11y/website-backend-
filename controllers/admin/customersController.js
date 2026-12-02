@@ -1,4 +1,6 @@
 const createError = require('http-errors');
+const bcrypt = require('bcryptjs');
+const crypto = require('crypto');
 const { store } = require('../../utils/data_store');
 
 // Public-safe user shape (never leak the password hash)
@@ -78,4 +80,37 @@ exports.remove = async (req, res) => {
 
   await store.users.destroy(user.id);
   res.json({ success: true, id: user.id });
+};
+
+exports.create = async (req, res) => {
+  const rawEmail = String(req.body?.email || '').trim().toLowerCase();
+  if (!rawEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail)) {
+    throw createError(400, 'Please enter a valid email address');
+  }
+
+  const existing = (await store.users.findAll()).find(
+    (u) => u.email && u.email.toLowerCase() === rawEmail
+  );
+  if (existing) {
+    throw createError(409, 'A customer with this email already exists');
+  }
+
+  const rawName = String(req.body?.name || '').trim();
+  const name = rawName || rawEmail.split('@')[0];
+  const randomPassword = crypto.randomBytes(16).toString('hex');
+  const hashed = await bcrypt.hash(randomPassword, 10);
+
+  const user = await store.users.create({
+    name,
+    email: rawEmail,
+    password: hashed,
+    role: 'customer',
+  });
+
+  res.status(201).json({
+    ...publicUser(user),
+    orderCount: 0,
+    totalSpent: 0,
+    lastOrderAt: null,
+  });
 };
