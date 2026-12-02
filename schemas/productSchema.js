@@ -33,6 +33,13 @@ const productBodySchema = z.object({
     })),
     z.string(),
   ]).optional(),
+  options: z.union([
+    z.array(z.object({
+      label: z.string(),
+      price: z.preprocess(toNumber, z.number().nonnegative().nullable().optional()).optional(),
+    })),
+    z.string(),
+  ]).optional(),
   images: z.array(z.object({
     url: z.string().optional(),
     is_main: z.boolean().optional(),
